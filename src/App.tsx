@@ -1,4 +1,14 @@
-import { Navigate, Outlet, Route, Routes, useOutletContext, useParams } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigationType,
+  useOutletContext,
+  useParams,
+} from 'react-router-dom'
 import { findCourse } from './data'
 import type { Course } from './data/types'
 import { CoursePage } from './pages/CoursePage'
@@ -21,7 +31,17 @@ const WithCourse = ({ page: Page }: { page: (props: { course: Course }) => React
   <Page course={useOutletContext<Course>()} />
 )
 
+/** A new page opens at its top. Going back is left alone, so the browser can restore the old position. */
+function useScrollToTop() {
+  const { pathname } = useLocation()
+  const type = useNavigationType()
+  useLayoutEffect(() => {
+    if (type !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, type])
+}
+
 export default function App() {
+  useScrollToTop()
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />

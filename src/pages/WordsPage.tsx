@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom'
 import { Term } from '../components/Term'
 import { SOURCES } from '../data/sources'
 import type { Course, SourceId } from '../data/types'
+import { useTitle } from '../hooks/useTitle'
 import { withoutMarks } from '../lib/text'
 
 export function WordsPage({ course }: { course: Course }) {
+  useTitle(`${course.name} words`)
   const [query, setQuery] = useState('')
   const wanted = withoutMarks(query)
   const units = course.units
@@ -35,7 +37,7 @@ export function WordsPage({ course }: { course: Course }) {
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="mt-2 h-12 w-full rounded-xl border-2 border-line bg-surface px-4 text-lg"
+        className="mt-2 h-12 w-full rounded-xl border-2 border-edge bg-surface px-4 text-lg"
       />
       {units.length === 0 && (
         <p role="status" className="mt-8 text-muted">
@@ -58,8 +60,8 @@ export function WordsPage({ course }: { course: Course }) {
                 </dt>
                 <dd>
                   {entry.en}
+                  {entry.note && <span className="block text-sm">{entry.note}</span>}
                   <span className="block text-sm text-muted">
-                    {entry.note && `${entry.note} `}
                     Source: {entry.sources.map((s) => SOURCES[s].label).join(', ')}
                   </span>
                 </dd>

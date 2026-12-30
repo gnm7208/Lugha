@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Course, Entry } from '../data/types'
 import type { Exercise } from '../lib/exercises'
@@ -19,7 +20,7 @@ export function ChoiceExercise({ course, exercise, onDone }: Props) {
 
   return (
     <>
-      <div className="py-8">
+      <div className="py-8 sm:pt-[12vh]">
         <h2 className="text-lg font-medium text-muted">
           {type === 'meaning' ? 'What does this mean?' : `How do you say this in ${course.name}?`}
         </h2>
@@ -40,9 +41,13 @@ export function ChoiceExercise({ course, exercise, onDone }: Props) {
                   type="button"
                   disabled={picked !== undefined}
                   onClick={() => setPicked(option)}
-                  className={`press min-h-16 w-full rounded-2xl border-2 px-5 py-3 text-left text-lg font-semibold ${state}`}
+                  className={`press hover-edge flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border-2 px-5 py-3 text-left text-lg font-semibold ${state}`}
                 >
-                  {text(option)}
+                  <span>{text(option)}</span>
+                  {picked && option.id === entry.id && <Check aria-hidden strokeWidth={3} className="shrink-0 text-good" />}
+                  {picked && !correct && option.id === picked.id && (
+                    <X aria-hidden strokeWidth={3} className="shrink-0 text-bad" />
+                  )}
                 </button>
               </li>
             )

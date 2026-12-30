@@ -21,8 +21,8 @@ export function Footer({ verdict, onContinue, children }: Props) {
 
   return (
     <div
-      className={`sticky bottom-0 -mx-5 mt-auto flex min-h-28 flex-wrap items-center justify-between gap-4 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-t-3xl ${
-        verdict ? (verdict.correct ? 'bg-good-bg' : 'bg-bad-bg') : 'bg-page'
+      className={`sticky bottom-0 -mx-5 mt-auto flex min-h-28 flex-wrap items-center justify-between gap-4 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
+        verdict ? (verdict.correct ? 'full-bleed bg-good-bg [--bleed:var(--good-bg)]' : 'full-bleed bg-bad-bg [--bleed:var(--bad-bg)]') : 'bg-page'
       }`}
     >
       <div role="status" className="min-w-0 flex-1 basis-56">

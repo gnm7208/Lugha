@@ -13,7 +13,7 @@ interface Props {
   onDone: OnDone
 }
 
-const tile = 'press min-h-12 rounded-xl border-2 border-line bg-surface px-4 text-lg font-semibold'
+const tile = 'press hover-edge min-h-12 rounded-xl border-2 border-line bg-surface px-4 text-lg font-semibold'
 
 export function BuildExercise({ course, exercise, onDone }: Props) {
   const { entry, tiles } = exercise
@@ -29,7 +29,7 @@ export function BuildExercise({ course, exercise, onDone }: Props) {
 
   return (
     <>
-      <div className="py-8">
+      <div className="py-8 sm:pt-[12vh]">
         <h2 className="text-lg font-medium text-muted">Put this together in {course.name}</h2>
         <p className="mt-2 text-4xl font-bold sm:text-5xl">{entry.en}</p>
         <div

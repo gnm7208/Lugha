@@ -54,7 +54,7 @@ export function MatchExercise({ course, exercise, onDone }: Props) {
               aria-pressed={isSelected}
               disabled={isMatched}
               onClick={() => pick(side, entry)}
-              className={`press h-full min-h-16 w-full rounded-2xl border-2 px-3 py-2 font-semibold break-words sm:text-lg ${look}`}
+              className={`press hover-edge h-full min-h-16 w-full rounded-2xl border-2 px-3 py-2 font-semibold break-words sm:text-lg ${look}`}
             >
               {side === 'left' ? <Term course={course}>{entry.term}</Term> : entry.en}
             </button>
@@ -66,7 +66,7 @@ export function MatchExercise({ course, exercise, onDone }: Props) {
 
   return (
     <>
-      <div className="py-8">
+      <div className="py-8 sm:pt-[8vh]">
         <h2 className="text-3xl font-bold">Match the pairs</h2>
         <p role="status" className="mt-1 min-h-6 text-muted">
           {wrongPair.length > 0 ? 'Those two do not match. Try again.' : `${matched.length} of ${exercise.entries.length} matched`}

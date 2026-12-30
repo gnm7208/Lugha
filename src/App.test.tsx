@@ -56,6 +56,7 @@ it('plays a whole lesson, asks a missed word again, and saves the result', async
   }
 
   expect(screen.getByText('You earned 10 points.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Next: Greetings 2' })).toBeInTheDocument()
   expect(screen.getAllByText('Practise again today')).toHaveLength(1)
   expect([...seen].sort()).toEqual(['build', 'learn', 'match', 'meaning'])
   const saved = parseProgress(localStorage.getItem('lugha.progress')).courses.kikuyu!
@@ -82,6 +83,20 @@ it('puts the cursor in the answer box and accepts a word typed without its marks
   expect(screen.getByText(/Its full spelling is/)).toHaveTextContent('Ĩmwe')
   await user.keyboard('{Enter}')
   expect(screen.getByText('No mistakes')).toBeInTheDocument()
+})
+
+it('warns before a started lesson is thrown away, but not before the first answer', async () => {
+  const user = userEvent.setup()
+  open('/luo/lesson/numbers-1')
+  expect(document.title).toBe('Numbers, lesson 1, Luo | Lugha')
+  expect(screen.getByRole('link', { name: 'Back to lessons' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Got it' }))
+  await user.click(screen.getByRole('button', { name: 'Leave this lesson' }))
+  await user.click(screen.getByRole('button', { name: 'Keep going' }))
+  expect(screen.getByRole('button', { name: 'Got it' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Leave this lesson' }))
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  expect(screen.getByRole('link', { name: /Start: Greetings 1/ })).toBeInTheDocument()
 })
 
 it('finds words without typing the special letters', async () => {

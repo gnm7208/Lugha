@@ -29,7 +29,7 @@ export function TypeExercise({ course, entry, onDone }: { course: Course; entry:
         if (!grade && answer.trim()) setGrade(gradeTyped(answer, entry))
       }}
     >
-      <div className="py-8">
+      <div className="py-8 sm:pt-[12vh]">
         <h2 className="text-lg font-medium text-muted">
           <label htmlFor="answer">Type this in {course.name}</label>
         </h2>
@@ -48,7 +48,7 @@ export function TypeExercise({ course, entry, onDone }: { course: Course; entry:
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="done"
-          className="mt-8 h-16 w-full rounded-2xl border-2 border-line bg-surface px-5 text-2xl font-semibold"
+          className="mt-8 h-16 w-full rounded-2xl border-2 border-edge bg-surface px-5 text-2xl font-semibold"
         />
         <div className="mt-3 flex gap-2">
           {course.extraKeys.map((letter) => (
@@ -58,7 +58,7 @@ export function TypeExercise({ course, entry, onDone }: { course: Course; entry:
               disabled={grade !== undefined}
               aria-label={letter === "'" ? 'Insert apostrophe' : `Insert ${letter}`}
               onClick={() => insert(letter)}
-              className="press grid size-12 place-items-center rounded-xl border-2 border-line bg-surface text-xl font-semibold"
+              className="press hover-edge grid size-12 place-items-center rounded-xl border-2 border-line bg-surface text-xl font-semibold"
             >
               {letter}
             </button>

@@ -1,13 +1,13 @@
-import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { Course, Entry } from '../data/types'
 import { saveResult } from '../hooks/useProgress'
+import { useTitle } from '../hooks/useTitle'
 import type { Exercise } from '../lib/exercises'
 import { earnedXp } from '../lib/progress'
 import { advance, startSession, type Session } from '../lib/session'
 import { Bead } from './Bead'
 import { ExerciseView } from './ExerciseView'
+import { LeaveButton } from './LeaveButton'
 import { Summary } from './Summary'
 
 interface Props {
@@ -24,10 +24,11 @@ export function Player({ course, title, lessonId, entries, createExercises }: Pr
   const [saved, setSaved] = useState(true)
   const heading = useRef<HTMLDivElement>(null)
   const current = session.queue[0]
+  useTitle(`${title}, ${course.name}`)
 
   // The old question is gone, so move focus to the new one, unless it already put the cursor in its answer box.
   useEffect(() => {
-    if (step > 0 && !heading.current?.contains(document.activeElement)) heading.current?.focus()
+    if (!heading.current?.contains(document.activeElement)) heading.current?.focus()
   }, [step])
 
   function finishStep(missedIds: string[], retry: boolean) {
@@ -43,13 +44,7 @@ export function Player({ course, title, lessonId, entries, createExercises }: Pr
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-5 pt-4">
       <h1 className="sr-only">{title}</h1>
       <div className="flex items-center gap-4">
-        <Link
-          to={`/${course.id}`}
-          aria-label="Leave this lesson"
-          className="press -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-muted"
-        >
-          <X aria-hidden />
-        </Link>
+        <LeaveButton to={`/${course.id}`} hasUnsavedAnswers={step > 0 && current !== undefined} />
         <div
           role="progressbar"
           aria-label="Lesson progress"
@@ -67,7 +62,14 @@ export function Player({ course, title, lessonId, entries, createExercises }: Pr
         {current ? (
           <ExerciseView key={step} course={course} exercise={current} onDone={finishStep} />
         ) : (
-          <Summary course={course} entries={entries} missed={session.missed} xp={earnedXp(session.missed)} saved={saved} />
+          <Summary
+            course={course}
+            lessonId={lessonId}
+            entries={entries}
+            missed={session.missed}
+            xp={earnedXp(session.missed)}
+            saved={saved}
+          />
         )}
       </div>
     </div>

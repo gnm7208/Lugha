@@ -24,3 +24,10 @@ export function unitLessons(unit: Unit): Lesson[] {
 }
 
 export const courseLessons = (course: Course): Lesson[] => course.units.flatMap(unitLessons)
+
+/** The first unfinished lesson after `afterId`, then any skipped earlier. */
+export function nextLesson(course: Course, done: string[], afterId?: string): Lesson | undefined {
+  const lessons = courseLessons(course)
+  const start = lessons.findIndex((lesson) => lesson.id === afterId) + 1
+  return [...lessons.slice(start), ...lessons.slice(0, start)].find((lesson) => !done.includes(lesson.id))
+}

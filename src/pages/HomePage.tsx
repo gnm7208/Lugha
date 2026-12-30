@@ -18,7 +18,7 @@ export function HomePage() {
         <p className="text-xl font-bold">Lugha</p>
         {days > 0 && (
           <p className="flex items-center gap-1.5 font-semibold">
-            <Flame aria-hidden className="size-5 text-bead" />
+            <Flame aria-hidden className="size-5 fill-bead" />
             {days}-day streak
           </p>
         )}
@@ -47,7 +47,7 @@ export function HomePage() {
                     {done} of {lessons.length} lessons done
                   </span>
                 </span>
-                <ArrowRight aria-hidden className="size-6 shrink-0 text-accent-text" />
+                <ArrowRight aria-hidden className="nudge size-6 shrink-0 text-accent-text" />
               </Link>
             </li>
           )

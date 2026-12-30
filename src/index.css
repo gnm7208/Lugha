@@ -8,6 +8,7 @@
   --ink: #16202e;
   --muted: #55606f;
   --line: #d3dae2;
+  --edge: #7b8797;
   --bead: #f2b705;
   --good: #17693a;
   --good-bg: #e0f3e7;
@@ -28,6 +29,7 @@
     --ink: #edf1f5;
     --muted: #a5b0bf;
     --line: #344152;
+    --edge: #7f8da0;
     --good: #7fdca3;
     --good-bg: #15332a;
     --bad: #ffaca1;
@@ -44,6 +46,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-edge: var(--edge);
   --color-bead: var(--bead);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
@@ -60,6 +63,7 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--edge) transparent;
   }
   button:not(:disabled) { cursor: pointer; }
   :focus-visible {
@@ -67,6 +71,11 @@
     outline-offset: 3px;
   }
   h1, h2 { text-wrap: balance; }
+  input { caret-color: var(--accent-text); }
+  ::selection {
+    background: var(--bead);
+    color: #16202e;
+  }
 }
 
 @utility press {
@@ -97,7 +106,46 @@
   }
 }
 
+/* Beads slide onto the thread one after another when a lesson ends. */
+@utility slide-on {
+  transition: opacity 380ms var(--ease-out-strong), transform 380ms var(--ease-out-strong);
+  @starting-style {
+    opacity: 0;
+    transform: translateX(4rem);
+  }
+}
+
+/* Carry a bar's own colour to both edges of the window. */
+@utility full-bleed {
+  box-shadow: 0 0 0 100vmax var(--bleed);
+  clip-path: inset(0 -100vmax);
+}
+
+/* Hover only where there is a real pointer: a tap would leave these stuck on. */
+@utility hover-deepen {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) { background-color: color-mix(in oklab, var(--accent), black 14%); }
+  }
+}
+@utility hover-tint {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) { background-color: color-mix(in oklab, var(--accent-text) 10%, transparent); }
+  }
+}
+@utility hover-edge {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) { border-color: var(--accent-text); }
+  }
+}
+@utility nudge {
+  transition: transform 180ms var(--ease-out-strong);
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover & { transform: translateX(4px); }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .press:active:not(:disabled) { transform: none; }
-  .enter { @starting-style { transform: none; } }
+  .enter, .slide-on { @starting-style { transform: none; } }
+  .group:hover .nudge { transform: none; }
 }
