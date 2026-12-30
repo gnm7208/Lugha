@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { playSound } from '../lib/sound'
 import { Button } from './Button'
 
 interface Props {
@@ -13,11 +14,27 @@ interface Props {
 export function Footer({ verdict, onContinue, children }: Props) {
   const button = useRef<HTMLDivElement>(null)
   const checked = verdict !== undefined
+  const correct = verdict?.correct
 
   // Enter then moves on, without reaching for the mouse.
   useEffect(() => {
     if (checked) button.current?.querySelector('button')?.focus()
   }, [checked])
+
+  useEffect(() => {
+    if (correct !== undefined) playSound(correct ? 'right' : 'wrong')
+  }, [correct])
+
+  // Enter works even when nothing has the focus, as on a card that asks nothing.
+  useEffect(() => {
+    function press(event: KeyboardEvent) {
+      if (event.key !== 'Enter' || event.repeat) return
+      if ((event.target as Element).closest?.('button, a, input')) return
+      button.current?.querySelector<HTMLButtonElement>('button[data-main]')?.click()
+    }
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [])
 
   return (
     <div
@@ -33,7 +50,7 @@ export function Footer({ verdict, onContinue, children }: Props) {
           </div>
         )}
       </div>
-      <div ref={button} className="w-full sm:w-auto">
+      <div ref={button} className="flex w-full flex-wrap gap-3 sm:w-auto">
         {verdict ? <Button onClick={onContinue} className="w-full sm:w-40">Continue</Button> : children}
       </div>
     </div>

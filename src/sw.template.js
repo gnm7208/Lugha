@@ -6,7 +6,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(FILES))
+      .then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   )
 })
@@ -25,9 +25,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
-  // Pages try the network first so a new version shows up; without a signal, every route is the same page.
+  // Every route is the same saved page. Asking the network first would leave a weak signal staring at a blank
+  // screen. New versions arrive through the browser's own check of this file, and the app then offers a reload.
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match('/')))
+    event.respondWith(caches.match('/').then((cached) => cached ?? fetch(request)))
     return
   }
   event.respondWith(caches.match(request).then((cached) => cached ?? fetch(request)))

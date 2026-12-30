@@ -7,3 +7,7 @@ HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
 HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false
 }
+
+// Nor does it match media queries or scroll.
+window.matchMedia ??= ((query: string) => ({ matches: false, media: query })) as typeof window.matchMedia
+window.scrollTo = () => undefined

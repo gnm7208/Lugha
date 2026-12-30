@@ -15,6 +15,7 @@ export function ExerciseView({ course, exercise, onDone }: { course: Course; exe
       return <LearnCard course={course} entry={exercise.entry} onDone={onDone} />
     case 'meaning':
     case 'term':
+    case 'listen':
       return <ChoiceExercise course={course} exercise={exercise} onDone={onDone} />
     case 'match':
       return <MatchExercise course={course} exercise={exercise} onDone={onDone} />

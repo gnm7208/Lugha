@@ -1,46 +1,16 @@
-import { useSyncExternalStore } from 'react'
-import { parseProgress, recordResult, type Progress, type Result } from '../lib/progress'
+import type { CourseId } from '../data/types'
+import { mergeProgress, parseProgress, recordResult, withoutCourse, type Progress, type Result } from '../lib/progress'
+import { createStore } from '../lib/store'
 
-const KEY = 'lugha.progress'
-const listeners = new Set<() => void>()
-
-function read(): string | null {
-  try {
-    return localStorage.getItem(KEY)
-  } catch {
-    return null
-  }
-}
-
-let current: Progress = parseProgress(read())
-
-function refresh() {
-  current = parseProgress(read())
-  listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void) {
-  if (listeners.size === 0) window.addEventListener('storage', refresh)
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-    if (listeners.size === 0) window.removeEventListener('storage', refresh)
-  }
-}
-
-export const useProgress = (): Progress => useSyncExternalStore(subscribe, () => current)
+export const progressStore = createStore('lugha.progress', parseProgress)
+export const useProgress = progressStore.use
 
 /** Returns false when the browser refused to store it, so the page can say so. */
 export function saveResult(result: Result, now = new Date()): boolean {
-  // Another tab may have saved since this one last read.
-  const latest = read()
-  current = recordResult(latest ? parseProgress(latest) : current, result, now)
-  let saved = true
-  try {
-    localStorage.setItem(KEY, JSON.stringify(current))
-  } catch {
-    saved = false
-  }
-  listeners.forEach((listener) => listener())
-  return saved
+  // Ask the browser not to clear this app's data when the phone runs low on space.
+  void navigator.storage?.persist?.().catch(() => undefined)
+  return progressStore.update((progress) => recordResult(progress, result, now))
 }
+
+export const addProgress = (backup: Progress): boolean => progressStore.update((now) => mergeProgress(now, backup))
+export const resetCourse = (id: CourseId): boolean => progressStore.update((now) => withoutCourse(now, id))

@@ -6,12 +6,15 @@ Learn **Giriama**, **Kikuyu** and **Luo** in short lessons that work without a s
 ## What it does
 
 - Three courses with 253 words and phrases, in lessons of three to five words
-- Five kinds of exercise: new-word cards, multiple choice, matching, typing and building a phrase from tiles
+- Six kinds of exercise: new-word cards, multiple choice, matching, typing, building a phrase and listening
 - Missed words come back before the lesson ends, then again on later days (spaced repetition)
-- Daily points and a streak
-- A searchable word list that shows the source of every entry
+- Practice at any time, for a whole language or one topic, starting with the weakest words
+- A lesson left halfway opens again where it stopped
+- A daily goal you choose, a streak, and a progress page
+- A searchable word list that shows how well you know each word and where it came from
+- Light and dark colours, sounds that can be turned off, and full keyboard control
 - Works offline after the first visit and can be installed on a phone
-- No account: progress stays in the browser
+- No account: progress stays in the browser, with a backup file to keep or move it
 
 ## Please check the words
 
@@ -19,7 +22,11 @@ The vocabulary comes from published sources, and **no fluent speaker has reviewe
 each course page. Giriama needs the most care, because many of its entries come only from W. E. Taylor's
 *Giryama Vocabulary and Collections* (1891), read from a scan.
 
-To correct a word, edit its line in `src/data/<language>.ts`. Set `reviewed: true` in that file only after a
+**If you speak one of these languages**, open its page in the app and choose "Help check them". You can mark each word
+right or wrong, write the correction, record how it sounds, then send the list and the recordings. Learners can add a
+recordings file under Settings, and their lessons will play it.
+
+To correct a word in the code, edit its line in `src/data/<language>.ts`. Set `reviewed: true` in that file only after a
 fluent speaker has checked the whole course.
 
 | Source | Used for |

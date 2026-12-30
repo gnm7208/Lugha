@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Course } from '../data/types'
 import type { Exercise } from '../lib/exercises'
 import { normalize, words } from '../lib/text'
-import { Button } from './Button'
+import { Button, secondary } from './Button'
 import type { OnDone } from './ExerciseView'
 import { Footer } from './Footer'
 import { Term } from './Term'
@@ -79,7 +79,10 @@ export function BuildExercise({ course, exercise, onDone }: Props) {
         }
         onContinue={() => onDone(correct ? [] : [entry.id], !correct)}
       >
-        <Button onClick={check} disabled={placed.length === 0} className="w-full sm:w-40">Check</Button>
+        <button type="button" onClick={() => setCorrect(false)} className={`${secondary} flex-auto sm:flex-none`}>
+          I don't know
+        </button>
+        <Button data-main onClick={check} disabled={placed.length === 0} className="flex-auto sm:w-40 sm:flex-none">Check</Button>
       </Footer>
     </>
   )

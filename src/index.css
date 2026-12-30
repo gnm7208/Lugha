@@ -2,7 +2,9 @@
 @import '@fontsource-variable/bricolage-grotesque';
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+  /* Outside a course, buttons are plain ink. */
+  --accent: #33445c;
   --page: #f5f7f9;
   --surface: #ffffff;
   --ink: #16202e;
@@ -14,6 +16,7 @@
   --good-bg: #e0f3e7;
   --bad: #a62b1f;
   --bad-bg: #fbe7e4;
+  --accent-text: var(--ink);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -22,23 +25,23 @@
 [data-course='kikuyu'] { --accent: #a8275a; --accent-text: #a8275a; }
 [data-course='luo'] { --accent: #2450b5; --accent-text: #2450b5; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #10161f;
-    --surface: #1a222e;
-    --ink: #edf1f5;
-    --muted: #a5b0bf;
-    --line: #344152;
-    --edge: #7f8da0;
-    --good: #7fdca3;
-    --good-bg: #15332a;
-    --bad: #ffaca1;
-    --bad-bg: #3d2020;
-  }
-  [data-course='giriama'] { --accent-text: #63cfc6; }
-  [data-course='kikuyu'] { --accent-text: #f592b8; }
-  [data-course='luo'] { --accent-text: #98b7ff; }
+[data-theme='dark'] {
+  color-scheme: dark;
+  --accent: #48607f;
+  --page: #10161f;
+  --surface: #1a222e;
+  --ink: #edf1f5;
+  --muted: #a5b0bf;
+  --line: #344152;
+  --edge: #7f8da0;
+  --good: #7fdca3;
+  --good-bg: #15332a;
+  --bad: #ffaca1;
+  --bad-bg: #3d2020;
 }
+[data-theme='dark'] [data-course='giriama'] { --accent-text: #63cfc6; }
+[data-theme='dark'] [data-course='kikuyu'] { --accent-text: #f592b8; }
+[data-theme='dark'] [data-course='luo'] { --accent-text: #98b7ff; }
 
 @theme inline {
   --color-page: var(--page);
@@ -130,6 +133,17 @@
 @utility hover-tint {
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) { background-color: color-mix(in oklab, var(--accent-text) 10%, transparent); }
+  }
+}
+/* The number key that picks an answer. Only shown where there is likely a keyboard. */
+@utility key-hint {
+  @media (hover: hover) and (pointer: fine) {
+    &::before {
+      content: attr(data-key);
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
   }
 }
 @utility hover-edge {

@@ -32,6 +32,20 @@ describe.each(COURSES.map((course) => [course.name, course] as const))('%s lesso
     }
   })
 
+  it('follow the settings: no typing when it is off, and listening only for recorded words', () => {
+    const [entry] = lessons[0].entries
+    const preferences = { typing: false, recorded: (e: typeof entry) => e === entry }
+    for (const lesson of lessons) {
+      const all = [
+        ...lessonExercises(course, lesson.entries, preferences),
+        ...reviewExercises(course, lesson.entries, preferences),
+      ]
+      expect(all.some((e) => e.type === 'type')).toBe(false)
+      expect(all.every((e) => e.type !== 'listen' || e.entry === entry)).toBe(true)
+    }
+    expect(lessonExercises(course, lessons[0].entries, preferences).filter((e) => e.type === 'listen')).toHaveLength(1)
+  })
+
   it('introduce each word before testing it', () => {
     const met = new Set<string>()
     for (const exercise of lessonExercises(course, lessons[0].entries)) {

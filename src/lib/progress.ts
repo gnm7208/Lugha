@@ -1,4 +1,5 @@
 import type { CourseId, Entry } from '../data/types'
+import { isRecord, parseJson, pick } from './json'
 
 export interface WordState {
   /** How many reviews in a row were right, capped at the last interval. */
@@ -19,7 +20,6 @@ export interface Progress {
 }
 
 export const EMPTY: Progress = { version: 1, courses: {}, xpByDay: {} }
-export const DAILY_GOAL = 20
 export const LESSON_XP = 10
 export const PERFECT_BONUS = 5
 export const REVIEW_SIZE = 10
@@ -96,20 +96,77 @@ export function streak(xpByDay: Record<string, number>, now: Date): number {
   return count
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
+export function longestStreak(xpByDay: Record<string, number>): number {
+  return Object.keys(xpByDay).reduce((best, key) => {
+    const [year, month, day] = key.split('-').map(Number)
+    return Math.max(best, streak(xpByDay, new Date(year, month - 1, day)))
+  }, 0)
+}
 
-/** Saved data can be missing, damaged or from another version. None of those may stop the app opening. */
-export function parseProgress(raw: string | null): Progress {
-  if (!raw) return EMPTY
-  try {
-    const data: unknown = JSON.parse(raw)
-    if (!isRecord(data) || data.version !== 1 || !isRecord(data.courses) || !isRecord(data.xpByDay)) return EMPTY
-    const valid = Object.values(data.courses).every(
-      (course) => isRecord(course) && Array.isArray(course.done) && isRecord(course.words),
-    )
-    return valid ? (data as unknown as Progress) : EMPTY
-  } catch {
-    return EMPTY
+/** Learned words, weakest first, for practice when nothing is due. */
+export const weakestEntries = (progress: CourseProgress, entries: Entry[]): Entry[] =>
+  entries
+    .filter(({ id }) => progress.words[id])
+    .sort((a, b) => {
+      const [x, y] = [progress.words[a.id], progress.words[b.id]]
+      return x.box - y.box || x.due.localeCompare(y.due)
+    })
+
+export const TOP_BOX = INTERVALS.length - 1
+
+const COURSE_IDS: CourseId[] = ['giriama', 'kikuyu', 'luo']
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+
+const isWordState = (value: unknown): boolean =>
+  isRecord(value) &&
+  Number.isInteger(value.box) &&
+  (value.box as number) >= 0 &&
+  (value.box as number) <= TOP_BOX &&
+  typeof value.due === 'string' &&
+  DAY.test(value.due)
+
+/** Saved data can be missing, damaged or from another version. Keep what is sound, so one bad part loses nothing else. */
+export function cleanProgress(data: unknown): Progress {
+  if (!isRecord(data) || data.version !== 1) return EMPTY
+  const courses: Progress['courses'] = {}
+  for (const id of COURSE_IDS) {
+    const course = isRecord(data.courses) ? data.courses[id] : undefined
+    if (!isRecord(course)) continue
+    const done = Array.isArray(course.done) ? course.done.filter((l): l is string => typeof l === 'string') : []
+    const words = pick<WordState>(course.words, isWordState)
+    if (done.length > 0 || Object.keys(words).length > 0) courses[id] = { done: [...new Set(done)], words }
   }
+  const xpByDay = pick<number>(data.xpByDay, (xp, day) => DAY.test(day) && Number.isFinite(xp) && (xp as number) > 0)
+  return { version: 1, courses, xpByDay }
+}
+
+export const parseProgress = (raw: string | null): Progress => cleanProgress(parseJson(raw))
+
+/** The day a word was last practised, worked out from when it is due. */
+const practised = ({ box, due }: WordState): string => {
+  const [year, month, day] = due.split('-').map(Number)
+  return dayKey(addDays(new Date(year, month - 1, day), -INTERVALS[box]))
+}
+
+/** Join two histories, such as a backup and this device. Doing it twice changes nothing. */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  const courses: Progress['courses'] = {}
+  for (const id of COURSE_IDS) {
+    if (!a.courses[id] && !b.courses[id]) continue
+    const [x, y] = [courseProgress(a, id), courseProgress(b, id)]
+    const words = { ...x.words }
+    for (const [word, theirs] of Object.entries(y.words)) {
+      const mine = words[word]
+      if (!mine || practised(theirs) > practised(mine)) words[word] = theirs
+    }
+    courses[id] = { done: [...new Set([...x.done, ...y.done])], words }
+  }
+  const xpByDay = { ...a.xpByDay }
+  for (const [day, xp] of Object.entries(b.xpByDay)) xpByDay[day] = Math.max(xpByDay[day] ?? 0, xp)
+  return { version: 1, courses, xpByDay }
+}
+
+export function withoutCourse(progress: Progress, id: CourseId): Progress {
+  const { [id]: _, ...courses } = progress.courses
+  return { ...progress, courses }
 }

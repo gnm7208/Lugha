@@ -1,27 +1,29 @@
-import { ArrowRight, Flame } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, Flame, Settings } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Bead } from '../components/Bead'
 import { Term } from '../components/Term'
 import { COURSES } from '../data'
+import { useNow } from '../hooks/useNow'
 import { useProgress } from '../hooks/useProgress'
 import { courseLessons } from '../lib/lessons'
 import { courseProgress, streak } from '../lib/progress'
 
 export function HomePage() {
   const progress = useProgress()
-  const [now] = useState(() => new Date())
-  const days = streak(progress.xpByDay, now)
+  const days = streak(progress.xpByDay, useNow())
   return (
     <main className="mx-auto max-w-3xl px-5 pt-10 pb-16 sm:pt-16">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-xl font-bold">Lugha</p>
+      <div className="flex items-center gap-3">
+        <p className="mr-auto text-xl font-bold">Lugha</p>
         {days > 0 && (
-          <p className="flex items-center gap-1.5 font-semibold">
+          <Link to="/progress" className="press hover-tint flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold">
             <Flame aria-hidden className="size-5 fill-bead" />
             {days}-day streak
-          </p>
+          </Link>
         )}
+        <Link to="/settings" aria-label="Settings" className="press hover-tint -mr-2 grid size-11 place-items-center rounded-full text-muted">
+          <Settings aria-hidden />
+        </Link>
       </div>
       <h1 className="mt-10 text-4xl leading-tight font-bold sm:text-5xl">Which language will you learn?</h1>
       <ul className="mt-8 border-t border-line">
@@ -53,6 +55,17 @@ export function HomePage() {
           )
         })}
       </ul>
+      <nav aria-label="More" className="mt-8 flex flex-wrap gap-x-8">
+        {[
+          ['/progress', 'Your progress'],
+          ['/settings', 'Settings'],
+          ['/about', 'About'],
+        ].map(([to, label]) => (
+          <Link key={to} to={to} className="flex min-h-11 items-center font-medium text-muted underline underline-offset-4">
+            {label}
+          </Link>
+        ))}
+      </nav>
     </main>
   )
 }

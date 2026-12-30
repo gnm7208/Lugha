@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import {
   Navigate,
   Outlet,
@@ -9,12 +9,19 @@ import {
   useOutletContext,
   useParams,
 } from 'react-router-dom'
+import { UpdateNotice } from './components/UpdateNotice'
 import { findCourse } from './data'
 import type { Course } from './data/types'
+import { useSettings } from './lib/settings'
+import { applyTheme } from './lib/theme'
+import { AboutPage } from './pages/AboutPage'
+import { CheckPage } from './pages/CheckPage'
 import { CoursePage } from './pages/CoursePage'
 import { HomePage } from './pages/HomePage'
 import { LessonPage } from './pages/LessonPage'
-import { ReviewPage } from './pages/ReviewPage'
+import { ProgressPage } from './pages/ProgressPage'
+import { PracticePage, ReviewPage } from './pages/ReviewPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { WordsPage } from './pages/WordsPage'
 
 function CourseLayout() {
@@ -40,16 +47,35 @@ function useScrollToTop() {
   }, [pathname, type])
 }
 
+/** Every page but the lessons, where a notice would get in the way. */
+const Browsing = () => (
+  <>
+    <Outlet context={useOutletContext()} />
+    <UpdateNotice />
+  </>
+)
+
 export default function App() {
   useScrollToTop()
+  const { theme } = useSettings()
+  useEffect(applyTheme, [theme])
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route element={<Browsing />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/progress" element={<ProgressPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/about" element={<AboutPage />} />
+      </Route>
       <Route path="/:courseId" element={<CourseLayout />}>
-        <Route index element={<WithCourse page={CoursePage} />} />
+        <Route element={<Browsing />}>
+          <Route index element={<WithCourse page={CoursePage} />} />
+          <Route path="words" element={<WithCourse page={WordsPage} />} />
+          <Route path="check" element={<WithCourse page={CheckPage} />} />
+        </Route>
         <Route path="lesson/:lessonId" element={<WithCourse page={LessonPage} />} />
         <Route path="review" element={<WithCourse page={ReviewPage} />} />
-        <Route path="words" element={<WithCourse page={WordsPage} />} />
+        <Route path="practice" element={<WithCourse page={PracticePage} />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

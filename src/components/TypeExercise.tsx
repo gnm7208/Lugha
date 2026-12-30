@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Course, Entry } from '../data/types'
 import { gradeTyped, type Grade } from '../lib/text'
-import { Button } from './Button'
+import { Button, secondary } from './Button'
 import type { OnDone } from './ExerciseView'
 import { Footer } from './Footer'
 import { Term } from './Term'
@@ -79,7 +79,10 @@ export function TypeExercise({ course, entry, onDone }: { course: Course; entry:
         }
         onContinue={() => onDone(grade === 'wrong' ? [entry.id] : [], grade === 'wrong')}
       >
-        <Button type="submit" disabled={!answer.trim()} className="w-full sm:w-40">Check</Button>
+        <button type="button" onClick={() => setGrade('wrong')} className={`${secondary} flex-auto sm:flex-none`}>
+          I don't know
+        </button>
+        <Button type="submit" disabled={!answer.trim()} className="flex-auto sm:w-40 sm:flex-none">Check</Button>
       </Footer>
     </form>
   )

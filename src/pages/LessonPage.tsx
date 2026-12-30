@@ -13,9 +13,10 @@ export function LessonPage({ course }: { course: Course }) {
       key={lesson.id}
       course={course}
       title={`${lesson.unit.title}, lesson ${lesson.number}`}
+      name={lesson.id}
       lessonId={lesson.id}
       entries={lesson.entries}
-      createExercises={() => lessonExercises(course, lesson.entries)}
+      createExercises={lessonExercises}
     />
   )
 }

@@ -28,6 +28,7 @@ function serviceWorker(): Plugin {
 }
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '') },
   plugins: [react(), tailwindcss(), serviceWorker()],
   test: {
     environment: 'jsdom',

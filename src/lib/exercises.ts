@@ -7,6 +7,7 @@ export type Exercise =
   | { type: 'learn'; entry: Entry }
   | { type: 'meaning'; entry: Entry; options: Entry[] }
   | { type: 'term'; entry: Entry; options: Entry[] }
+  | { type: 'listen'; entry: Entry; options: Entry[] }
   | { type: 'match'; entries: Entry[]; left: Entry[]; right: Entry[] }
   | { type: 'type'; entry: Entry }
   | { type: 'build'; entry: Entry; tiles: string[] }
@@ -41,30 +42,54 @@ function build(course: Course, entry: Entry, rng: Rng): Exercise {
   return { type: 'build', entry, tiles: shuffle([...answer, ...extras], rng).map((t) => t.toLowerCase()) }
 }
 
-const produce = (course: Course, entry: Entry, rng: Rng): Exercise =>
-  words(entry.term).length > 1 ? build(course, entry, rng) : { type: 'type', entry }
+export interface Preferences {
+  /** False asks with choices instead of a keyboard. */
+  typing?: boolean
+  /** Whether a word has a recording to listen to. */
+  recorded?: (entry: Entry) => boolean
+}
 
-/** Meet a few words, recognise them, match them all, then produce each one from memory. */
-export function lessonExercises(course: Course, entries: Entry[], rng: Rng = Math.random): Exercise[] {
+const choose = (type: 'meaning' | 'term' | 'listen', course: Course, entry: Entry, rng: Rng): Exercise => ({
+  type,
+  entry,
+  options: options(course, entry, rng),
+})
+
+function produce(course: Course, entry: Entry, rng: Rng, { typing = true }: Preferences): Exercise {
+  if (words(entry.term).length > 1) return build(course, entry, rng)
+  return typing ? { type: 'type', entry } : choose('term', course, entry, rng)
+}
+
+/** Meet a few words, recognise them, match them all, listen, then produce each one from memory. */
+export function lessonExercises(
+  course: Course,
+  entries: Entry[],
+  preferences: Preferences = {},
+  rng: Rng = Math.random,
+): Exercise[] {
   const exercises: Exercise[] = []
   const groupSize = Math.ceil(entries.length / 2)
   for (let i = 0; i < entries.length; i += groupSize) {
     const group = entries.slice(i, i + groupSize)
     exercises.push(...group.map((entry): Exercise => ({ type: 'learn', entry })))
-    exercises.push(
-      ...shuffle(group, rng).map((entry): Exercise => ({ type: 'meaning', entry, options: options(course, entry, rng) })),
-    )
+    exercises.push(...shuffle(group, rng).map((entry) => choose('meaning', course, entry, rng)))
   }
   exercises.push({ type: 'match', entries, left: shuffle(entries, rng), right: shuffle(entries, rng) })
-  exercises.push(...shuffle(entries, rng).map((entry) => produce(course, entry, rng)))
+  const recorded = entries.filter((entry) => preferences.recorded?.(entry))
+  exercises.push(...shuffle(recorded, rng).map((entry) => choose('listen', course, entry, rng)))
+  exercises.push(...shuffle(entries, rng).map((entry) => produce(course, entry, rng, preferences)))
   return exercises
 }
 
 /** Reviews skip the introductions and mix choosing with producing. */
-export function reviewExercises(course: Course, entries: Entry[], rng: Rng = Math.random): Exercise[] {
-  return shuffle(entries, rng).map((entry, i) =>
-    i % 2 === 0
-      ? { type: 'term', entry, options: options(course, entry, rng) }
-      : produce(course, entry, rng),
-  )
+export function reviewExercises(
+  course: Course,
+  entries: Entry[],
+  preferences: Preferences = {},
+  rng: Rng = Math.random,
+): Exercise[] {
+  return shuffle(entries, rng).map((entry, i) => {
+    if (i % 2 === 1) return produce(course, entry, rng, preferences)
+    return choose(preferences.recorded?.(entry) ? 'listen' : 'term', course, entry, rng)
+  })
 }

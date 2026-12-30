@@ -4,14 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Learn Giriama, Kikuyu and Luo in short lessons that work offline." />
-    <meta name="theme-color" content="#f5f7f9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#10161f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7f9" />
+    <meta property="og:title" content="Lugha" />
+    <meta property="og:description" content="Learn Giriama, Kikuyu and Luo in short lessons that work offline." />
+    <meta property="og:type" content="website" />
+    <script>
+      // Pick the colours before the first paint. src/lib/theme.ts does the same later.
+      ;(function () {
+        var theme
+        try {
+          theme = JSON.parse(localStorage.getItem('lugha.settings') || '{}').theme
+        } catch (e) {}
+        var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        if (dark) document.querySelector('meta[name="theme-color"]').content = '#10161f'
+      })()
+    </script>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Lugha</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Lugha needs JavaScript. Please turn it on in your browser settings.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
