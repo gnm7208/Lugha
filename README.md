@@ -3,6 +3,9 @@
 Learn **Giriama**, **Kikuyu** and **Luo** in short lessons that work without a signal.
 "Lugha" is Swahili for "language".
 
+**Use it at [lugha-ten.vercel.app](https://lugha-ten.vercel.app).** To install it, open the link on your phone and choose
+"Add to Home screen".
+
 ## What it does
 
 - Three courses with 253 words and phrases, in lessons of three to five words
