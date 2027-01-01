@@ -41,6 +41,13 @@ fluent speaker has checked the whole course.
 | [Teach Yourself Giriama](https://teachyourselfgiriama.blogspot.com/) | Giriama |
 | [Taylor, 1891](https://archive.org/details/giryamavocabula01taylgoog) (public domain) | Giriama |
 
+## A second look
+
+**Settings → Look → Poster** redraws the app as letterpress posters, one full colour for each language, with square corners and heavy type. The classic look stays the one
+you start with, and you can change back at any time. Both looks work in light and dark, and only the drawing changes.
+
+The second look is all in `src/looks.css`, under `[data-look]` on the `<html>` element. It was designed with Google Stitch.
+
 ## Run it
 
 ```bash

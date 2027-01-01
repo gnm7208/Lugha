@@ -1,0 +1,59 @@
+/* The second look, chosen in Settings: letterpress posters. Designed in Google Stitch.
+   Nothing here applies while <html data-look> is "classic". These rules sit outside Tailwind's layers, so they win. */
+[data-look='poster'] {
+  --page: #f5f1e7;
+  --surface: #fffdf6;
+  --ink: #111111;
+  --muted: #4a4840;
+  --line: #111111;
+  --edge: #111111;
+  --accent: #111111;
+  --accent-text: #111111;
+  --bead: #f2b705;
+}
+/* One ink for each language. White letters go on it. */
+[data-look='poster'] [data-course='giriama'], [data-look='poster'][data-course='giriama'] { --accent: #0b5d59; --accent-text: #0b5d59; }
+[data-look='poster'] [data-course='kikuyu'], [data-look='poster'][data-course='kikuyu'] { --accent: #9c1b26; --accent-text: #9c1b26; }
+[data-look='poster'] [data-course='luo'], [data-look='poster'][data-course='luo'] { --accent: #163a9c; --accent-text: #163a9c; }
+
+[data-look='poster'][data-theme='dark'] {
+  --page: #141210;
+  --surface: #221f1b;
+  --ink: #f5f1e7;
+  --muted: #bdb7a8;
+  --line: #f5f1e7;
+  --edge: #f5f1e7;
+  --accent: #4b463c;
+  --accent-text: #f2c94c;
+}
+[data-look='poster'][data-theme='dark'] [data-course='giriama'] { --accent: #0b6b66; --accent-text: #63cfc6; }
+[data-look='poster'][data-theme='dark'] [data-course='kikuyu'] { --accent: #b12432; --accent-text: #ff9aa6; }
+[data-look='poster'][data-theme='dark'] [data-course='luo'] { --accent: #2450c4; --accent-text: #9fbcff; }
+
+[data-look='poster'] {
+  :is([class*='rounded']):not([role='switch']) { border-radius: 0; }
+  h1 { font-weight: 800; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.02em; border-bottom: 5px solid var(--ink); padding-bottom: 0.7rem; }
+  h2 { font-weight: 800; }
+  main > div > p.mr-auto { font-weight: 800; text-transform: uppercase; }
+
+  /* The three posters on the wall, each set a little out of line with the next. */
+  main > ul:has(> li[data-course]) { border: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  main > ul > li[data-course] { border: 0; }
+  main > ul > li[data-course]:nth-child(even) { translate: 6px 0; }
+  main > ul > li[data-course] > a { --accent-text: #fff; --muted: #ffffffe6; background: var(--accent); color: #fff; border: 3px solid var(--ink); padding: 1.1rem 1.1rem 1.2rem; }
+  main > ul > li[data-course] > a > span > span:first-child { font-size: clamp(2.6rem, 14vw, 5rem); line-height: 0.95; font-weight: 800; text-transform: uppercase; letter-spacing: -0.03em; border-bottom: 3px solid #111; padding-bottom: 0.5rem; }
+  main > ul > li[data-course] > a > svg { box-sizing: content-box; background: #111; padding: 0.7rem; align-self: end; }
+
+  /* The thread of beads becomes a row of printed bars. */
+  .strand { gap: 3px; }
+  .strand::before { display: none; }
+  .strand > span.size-3 { flex: 1; min-width: 0; width: auto; height: 0.9rem; border: 2px solid currentColor; background: transparent; }
+  .strand > span.size-3.bg-bead { background: currentColor; }
+
+  :is(.border, .border-2).border-line { border-width: 3px; }
+  :is(input, select, textarea):not([type='radio'], [type='checkbox'], [type='file']) { border: 3px solid var(--ink); }
+  :is(a, button).bg-accent { border: 3px solid var(--ink); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
+  label:has(:checked):not(:has([type='checkbox'])) { background: var(--ink); color: var(--page); border-color: var(--ink); }
+  li > button.key-hint { font-size: 1.35rem; font-weight: 800; }
+  .text-accent-text:is(.text-4xl, .text-5xl, p > *) { font-weight: 800; }
+}

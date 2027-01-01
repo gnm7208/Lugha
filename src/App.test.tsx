@@ -165,7 +165,7 @@ it('uses the settings, saves them, and restores a backup without losing newer pr
   await user.click(screen.getByRole('radio', { name: '40, four lessons' }))
   await user.click(screen.getByRole('radio', { name: 'Dark' }))
   await user.click(screen.getByRole('switch', { name: /Typing questions/ }))
-  expect(settingsStore.get()).toEqual({ theme: 'dark', dailyGoal: 40, sounds: true, typing: false })
+  expect(settingsStore.get()).toEqual({ theme: 'dark', look: 'classic', dailyGoal: 40, sounds: true, typing: false })
   expect(document.documentElement.dataset.theme).toBe('dark')
 
   const picker = screen.getByLabelText('Lugha file')
@@ -229,4 +229,15 @@ it('finds words without typing the special letters', async () => {
 it('goes home from an unknown language', () => {
   open('/klingon')
   expect(screen.getByRole('heading', { name: 'Which language will you learn?' })).toBeInTheDocument()
+})
+
+it('puts on the second look, keeps it, and takes it off again', async () => {
+  const user = userEvent.setup()
+  open('/settings')
+  expect(screen.getByRole('radio', { name: 'Classic' })).toBeChecked()
+  await user.click(screen.getByRole('radio', { name: 'Poster' }))
+  expect(document.documentElement.dataset.look).toBe('poster')
+  expect(settingsStore.get().look).toBe('poster')
+  await user.click(screen.getByRole('radio', { name: 'Classic' }))
+  expect(document.documentElement.dataset.look).toBe('classic')
 })

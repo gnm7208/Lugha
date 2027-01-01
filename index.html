@@ -11,13 +11,16 @@
     <script>
       // Pick the colours before the first paint. src/lib/theme.ts does the same later.
       ;(function () {
-        var theme
+        var saved = {}
         try {
-          theme = JSON.parse(localStorage.getItem('lugha.settings') || '{}').theme
+          saved = JSON.parse(localStorage.getItem('lugha.settings') || '{}') || {}
         } catch (e) {}
+        var theme = saved.theme
+        var second = saved.look === 'poster'
+        document.documentElement.dataset.look = second ? 'poster' : 'classic'
         var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (dark) document.querySelector('meta[name="theme-color"]').content = '#10161f'
+        document.querySelector('meta[name="theme-color"]').content = second ? (dark ? '#141210' : '#f5f1e7') : dark ? '#10161f' : '#f5f7f9'
       })()
     </script>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
